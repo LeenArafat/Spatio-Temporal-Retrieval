@@ -1,0 +1,163 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "analysis": {
+      "filter": {
+        "english_stop": {
+          "type": "stop",
+          "stopwords": "_english_"
+        },
+        "min_length_3": {
+          "type": "length",
+          "min": 3
+        },
+        "porter_stem": {
+          "type": "stemmer",
+          "name": "porter"
+        },
+        "autocomplete_edge_ngram": {
+          "type": "edge_ngram",
+          "min_gram": 3,
+          "max_gram": 15
+        }
+      },
+      "analyzer": {
+        "content_analyzer": {
+          "type": "custom",
+          "char_filter": [
+            "html_strip"
+          ],
+          "tokenizer": "standard",
+          "filter": [
+            "lowercase",
+            "english_stop",
+            "min_length_3",
+            "porter_stem"
+          ]
+        },
+        "autocomplete_index_analyzer": {
+          "type": "custom",
+          "tokenizer": "standard",
+          "filter": [
+            "lowercase",
+            "autocomplete_edge_ngram"
+          ]
+        },
+        "autocomplete_search_analyzer": {
+          "type": "custom",
+          "tokenizer": "standard",
+          "filter": [
+            "lowercase"
+          ]
+        }
+      }
+    }
+  },
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "id": {
+        "type": "keyword"
+      },
+      "article_type": {
+        "type": "keyword"
+      },
+      "title": {
+        "type": "text",
+        "analyzer": "english",
+        "fields": {
+          "autocomplete": {
+            "type": "text",
+            "analyzer": "autocomplete_index_analyzer",
+            "search_analyzer": "autocomplete_search_analyzer"
+          },
+          "keyword": {
+            "type": "keyword",
+            "ignore_above": 256
+          }
+        }
+      },
+      "content": {
+        "type": "text",
+        "analyzer": "content_analyzer"
+      },
+      "authors": {
+        "type": "nested",
+        "properties": {
+          "first_name": {
+            "type": "text",
+            "fields": {
+              "keyword": {
+                "type": "keyword"
+              }
+            }
+          },
+          "last_name": {
+            "type": "text",
+            "fields": {
+              "keyword": {
+                "type": "keyword"
+              }
+            }
+          },
+          "email": {
+            "type": "keyword"
+          }
+        }
+      },
+      "date": {
+        "type": "date",
+        "format": "yyyy-MM-dd'T'HH:mm:ss||strict_date_optional_time||epoch_millis"
+      },
+      "geopoint": {
+        "type": "geo_point"
+      },
+      "temporal_expressions": {
+        "type": "nested",
+        "properties": {
+          "text": {
+            "type": "text",
+            "analyzer": "english"
+          },
+          "value": {
+            "type": "date",
+            "format": "yyyy-MM-dd||yyyy-MM||yyyy||strict_date_optional_time"
+          }
+        }
+      },
+      "georeferences": {
+        "type": "nested",
+        "properties": {
+          "text": {
+            "type": "text",
+            "analyzer": "standard",
+            "fields": {
+              "keyword": {
+                "type": "keyword"
+              }
+            }
+          },
+          "location": {
+            "type": "geo_point"
+          }
+        }
+      },
+      "content_vector": {
+        "type": "dense_vector",
+        "dims": 384,
+        "index": true,
+        "similarity": "cosine"
+      },
+      "places": {
+        "type": "keyword"
+      },
+      "topics": {
+        "type": "keyword"
+      },
+      "geopoint_source": {
+        "type": "keyword"
+      }
+    }
+  }
+}
