@@ -1,0 +1,8 @@
+streamlit
+streamlit-keyup
+pandas
+altair
+elasticsearch>=8,<9
+sentence-transformers
+geopy
+dateparser

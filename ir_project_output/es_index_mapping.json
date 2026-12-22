@@ -155,6 +155,7 @@
       "topics": {
         "type": "keyword"
       },
+
       "geopoint_source": {
         "type": "keyword"
       }
