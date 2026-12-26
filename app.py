@@ -13,7 +13,7 @@ from st_keyup import st_keyup
 
 INDEX = "reuters_spatio_temporal"
 # ranking weights: tune on a few queries, then keep fixed
-W_SEMANTIC, W_TIME, W_PLACE = 8, 5, 5
+W_BM25, W_SEMANTIC, W_TIME, W_PLACE = 0.3, 10, 20, 20   ## these weights have been edited after tuning
 TIME_SCALE, PLACE_SCALE = "7d", "500km"
 ACCENT = "#C8791A"
 
@@ -101,7 +101,7 @@ def ranked(text, period, point, semantic, spacetime):
         # without the filter, articles with no geopoint would get a full score
         functions.append({"weight": W_PLACE, "filter": {"exists": {"field": "geopoint"}},
                           "gauss": {"geopoint": {"origin": point, "scale": PLACE_SCALE}}})
-    words = {"multi_match": {"query": text, "fields": ["title^3", "content"]}}
+    words = {"multi_match": {"query": text, "fields": ["title^3", "content"], "boost": W_BM25}}
     if not text:
         base = {"match_all": {"boost": 0}}
     elif semantic:   # every article is scored, even without the exact words
